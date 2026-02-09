@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Змейка - Классическая игра</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: #4dccbd;
+            text-shadow: 0 0 10px rgba(77, 204, 189, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #a9b7c6;
+            margin-bottom: 25px;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        canvas {
+            background-color: #0f3460;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .control-btn {
+            background-color: #4dccbd;
+            color: #16213e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background-color: #3bb4a5;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(77, 204, 189, 0.3);
+        }
+        
+        .control-btn:active {
+            transform: translateY(0);
+        }
+        
+        .info-panel {
+            background-color: rgba(15, 52, 96, 0.8);
+            border-radius: 8px;
+            padding: 25px;
+            width: 300px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .info-section {
+            margin-bottom: 25px;
+        }
+        
+        .info-title {
+            color: #4dccbd;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #4dccbd;
+        }
+        
+        .score-container, .level-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .score-value, .level-value {
+            font-weight: 700;
+            color: #ffd166;
+        }
+        
+        .instructions {
+            list-style-type: none;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .instructions li:before {
+            content: "•";
+            color: #4dccbd;
+            position: absolute;
+            left: 0;
+        }
+        
+        .game-status {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            color: #ffd166;
+            height: 24px;
+        }
+        
+        .difficulty-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .difficulty-btn {
+            flex: 1;
+            padding: 8px;
+            background-color: #1a1a2e;
+            color: #a9b7c6;
+            border: 1px solid #4dccbd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .difficulty-btn.active {
+            background-color: #4dccbd;
+            color: #16213e;
+            font-weight: bold;
+        }
+        
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .mobile-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .mobile-btn {
+            width: 70px;
+            height: 70px;
+            background-color: rgba(77, 204, 189, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #16213e;
+            font-weight: bold;
+            user-select: none;
+            cursor: pointer;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #a9b7c6;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 900px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .info-panel {
+                width: 100%;
+                max-width: 500px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            canvas {
+                width: 95vw;
+                height: 95vw;
+            }
+            
+            .mobile-controls {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Змейка</h1>
+        <p class="subtitle">Классическая аркадная игра. Собирайте еду, увеличивайтесь в размерах и избегайте столкновений!</p>
+    </div>
+    
+    <div class="game-container">
+        <div class="game-area">
+            <canvas id="gameCanvas" width="600" height="600"></canvas>
+            <div class="game-status" id="gameStatus">Нажмите ПРОБЕЛ для начала игры</div>
+            
+            <div class="controls">
+                <button class="control-btn" id="startBtn">Старт</button>
+                <button class="control-btn" id="pauseBtn">Пауза</button>
+                <button class="control-btn" id="restartBtn">Новая игра</button>
+            </div>
+            
+            <div class="mobile-controls">
+                <div class="mobile-row">
+                    <div class="mobile-btn" id="upBtn">↑</div>
+                </div>
+                <div class="mobile-row">
+                    <div class="mobile-btn" id="leftBtn">←</div>
+                    <div class="mobile-btn" id="downBtn">↓</div>
+                    <div class="mobile-btn" id="rightBtn">→</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-section">
+                <h2 class="info-title">Статистика</h2>
+                <div class="score-container">
+                    <span>Очки:</span>
+                    <span class="score-value" id="score">0</span>
+                </div>
+                <div class="score-container">
+                    <span>Длина змейки:</span>
+                    <span class="score-value" id="snakeLength">3</span>
+                </div>
+                <div class="score-container">
+                    <span>Уровень:</span>
+                    <span class="level-value" id="level">1</span>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2 class="info-title">Управление</h2>
+                <ul class="instructions">
+                    <li>Стрелки ← ↑ → ↓ для движения</li>
+                    <li>Пробел: старт/пауза</li>
+                    <li>Соберите еду (красные квадраты)</li>
+                    <li>Избегайте стен и себя</li>
+                    <li>Каждые 5 очков повышается уровень</li>
+                </ul>
+            </div>
+            
+            <div class="info-section">
+                <h2 class="info-title">Сложность</h2>
+                <div class="difficulty-buttons">
+                    <button class="difficulty-btn active" data-speed="150">Новичок</button>
+                    <button class="difficulty-btn" data-speed="100">Средний</button>
+                    <button class="difficulty-btn" data-speed="70">Эксперт</button>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2 class="info-title">Рекорд</h2>
+                <div class="score-container">
+                    <span>Лучший результат:</span>
+                    <span class="score-value" id="highScore">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Классическая игра "Змейка". Сделано с использованием HTML5 Canvas и JavaScript.</p>
+    </div>
+
+    <script>
+        // Получаем элементы DOM
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const snakeLengthElement = document.getElementById('snakeLength');
+        const levelElement = document.getElementById('level');
+        const highScoreElement = document.getElementById('highScore');
+        const gameStatus = document.getElementById('gameStatus');
+        
+        // Кнопки управления
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+        
+        // Мобильные кнопки управления
+        const upBtn = document.getElementById('upBtn');
+        const downBtn = document.getElementById('downBtn');
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+        
+        // Параметры игры
+        const gridSize = 20;
+        const gridWidth = canvas.width / gridSize;
+        const gridHeight = canvas.height / gridSize;
+        
+        let snake = [];
+        let food = {};
+        let direction = 'right';
+        let nextDirection = 'right';
+        let gameSpeed = 150; // Начальная скорость (мс)
+        let gameInterval;
+        let score = 0;
+        let level = 1;
+        let highScore = localStorage.getItem('snakeHighScore') || 0;
+        let gameRunning = false;
+        let gamePaused = false;
+        
+        // Инициализация игры
+        function initGame() {
+            // Создаем змейку (3 сегмента)
+            snake = [
+                {x: 5, y: 10},
+                {x: 4, y: 10},
+                {x: 3, y: 10}
+            ];
+            
+            // Создаем первую еду
+            generateFood();
+            
+            // Сбрасываем параметры
+            direction = 'right';
+            nextDirection = 'right';
+            score = 0;
+            level = 1;
+            
+            // Обновляем интерфейс
+            updateScore();
+            highScoreElement.textContent = highScore;
+            
+            // Отрисовываем начальное состояние
+            draw();
+            
+            gameStatus.textContent = "Нажмите СТАРТ для игры";
+        }
+        
+        // Генерация еды
+        function generateFood() {
+            let foodOnSnake;
+            
+            do {
+                foodOnSnake = false;
+                food = {
+                    x: Math.floor(Math.random() * gridWidth),
+                    y: Math.floor(Math.random() * gridHeight)
+                };
+                
+                // Проверяем, не появилась ли еда на змейке
+                for (let segment of snake) {
+                    if (segment.x === food.x && segment.y === food.y) {
+                        foodOnSnake = true;
+                        break;
+                    }
+                }
+            } while (foodOnSnake);
+        }
+        
+        // Отрисовка игрового поля
+        function draw() {
+            // Очищаем canvas
+            ctx.fillStyle = '#0f3460';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем сетку
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Рисуем змейку
+            snake.forEach((segment, index) => {
+                // Голова змейки
+                if (index === 0) {
+                    ctx.fillStyle = '#4dccbd';
+                    ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize, gridSize);
+                    
+                    // Глаза змейки
+                    ctx.fillStyle = '#16213e';
+                    const eyeSize = gridSize / 5;
+                    
+                    // Позиция глаз в зависимости от направления
+                    let leftEyeX, leftEyeY, rightEyeX, rightEyeY;
+                    
+                    switch(direction) {
+                        case 'right':
+                            leftEyeX = segment.x * gridSize + gridSize - eyeSize * 2;
+                            leftEyeY = segment.y * gridSize + eyeSize * 2;
+                            rightEyeX = segment.x * gridSize + gridSize - eyeSize * 2;
+                            rightEyeY = segment.y * gridSize + gridSize - eyeSize * 3;
+                            break;
+                        case 'left':
+                            leftEyeX = segment.x * gridSize + eyeSize;
+                            leftEyeY = segment.y * gridSize + eyeSize * 2;
+                            rightEyeX = segment.x * gridSize + eyeSize;
+                            rightEyeY = segment.y * gridSize + gridSize - eyeSize * 3;
+                            break;
+                        case 'up':
+                            leftEyeX = segment.x * gridSize + eyeSize * 2;
+                            leftEyeY = segment.y * gridSize + eyeSize;
+                            rightEyeX = segment.x * gridSize + gridSize - eyeSize * 3;
+                            rightEyeY = segment.y * gridSize + eyeSize;
+                            break;
+                        case 'down':
+                            leftEyeX = segment.x * gridSize + eyeSize * 2;
+                            leftEyeY = segment.y * gridSize + gridSize - eyeSize * 2;
+                            rightEyeX = segment.x * gridSize + gridSize - eyeSize * 3;
+                            rightEyeY = segment.y * gridSize + gridSize - eyeSize * 2;
+                            break;
+                    }
+                    
+                    ctx.fillRect(leftEyeX, leftEyeY, eyeSize, eyeSize);
+                    ctx.fillRect(rightEyeX, rightEyeY, eyeSize, eyeSize);
+                } 
+                // Тело змейки
+                else {
+                    ctx.fillStyle = '#3bb4a5';
+                    ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize, gridSize);
+                    
+                    // Добавляем небольшие детали для сегментов тела
+                    ctx.fillStyle = '#4dccbd';
+                    ctx.fillRect(
+                        segment.x * gridSize + gridSize/4, 
+                        segment.y * gridSize + gridSize/4, 
+                        gridSize/2, 
+                        gridSize/2
+                    );
+                }
+            });
+            
+            // Рисуем еду
+            ctx.fillStyle = '#ff5959';
+            ctx.beginPath();
+            const centerX = food.x * gridSize + gridSize/2;
+            const centerY = food.y * gridSize + gridSize/2;
+            const radius = gridSize/2 - 2;
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Добавляем детали к еде
+            ctx.fillStyle = '#ff8b8b';
+            ctx.beginPath();
+            ctx.arc(centerX - radius/3, centerY - radius/3, radius/4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // Обновление состояния игры
+        function update() {
+            // Обновляем направление
+            direction = nextDirection;
+            
+            // Создаем новую голову на основе текущего направления
+            const head = {...snake[0]};
+            
+            switch(direction) {
+                case 'up': head.y -= 1; break;
+                case 'down': head.y += 1; break;
+                case 'left': head.x -= 1; break;
+                case 'right': head.x += 1; break;
+            }
+            
+            // Проверяем столкновение со стенами
+            if (head.x < 0 || head.x >= gridWidth || head.y < 0 || head.y >= gridHeight) {
+                gameOver();
+                return;
+            }
+            
+            // Проверяем столкновение с собой
+            for (let segment of snake) {
+                if (head.x === segment.x && head.y === segment.y) {
+                    gameOver();
+                    return;
+                }
+            }
+            
+            // Добавляем новую голову
+            snake.unshift(head);
+            
+            // Проверяем, съела ли змейка еду
+            if (head.x === food.x && head.y === food.y) {
+                // Увеличиваем счет
+                score += level; // Зависит от уровня
+                
+                // Проверяем, нужно ли повысить уровень
+                if (score >= level * 5) {
+                    level++;
+                    gameSpeed = Math.max(70, gameSpeed - 10); // Увеличиваем скорость, но не меньше 70мс
+                    
+                    // Обновляем интервал с новой скоростью
+                    if (gameRunning) {
+                        clearInterval(gameInterval);
+                        gameInterval = setInterval(gameLoop, gameSpeed);
+                    }
+                }
+                
+                // Генерируем новую еду
+                generateFood();
+                
+                // Обновляем интерфейс
+                updateScore();
+            } else {
+                // Если не съели еду, удаляем хвост
+                snake.pop();
+            }
+            
+            // Отрисовываем обновленное состояние
+            draw();
+        }
+        
+        // Игровой цикл
+        function gameLoop() {
+            if (!gamePaused) {
+                update();
+            }
+        }
+        
+        // Обновление счета и уровня в интерфейсе
+        function updateScore() {
+            scoreElement.textContent = score;
+            snakeLengthElement.textContent = snake.length;
+            levelElement.textContent = level;
+            
+            // Обновляем рекорд
+            if (score > highScore) {
+                highScore = score;
+                highScoreElement.textContent = highScore;
+                localStorage.setItem('snakeHighScore', highScore);
+            }
+        }
+        
+        // Завершение игры
+        function gameOver() {
+            gameRunning = false;
+            clearInterval(gameInterval);
+            gameStatus.textContent = `Игра окончена! Ваш счет: ${score}`;
+            gameStatus.style.color = '#ff5959';
+            
+            // Показываем анимацию проигрыша
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#fff';
+            ctx.font = '36px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Игра окончена!', canvas.width/2, canvas.height/2 - 30);
+            
+            ctx.font = '24px Arial';
+            ctx.fillText(`Счет: ${score}`, canvas.width/2, canvas.height/2 + 20);
+            ctx.fillText(`Рекорд: ${highScore}`, canvas.width/2, canvas.height/2 + 50);
+        }
+        
+        // Начало игры
+        function startGame() {
+            if (!gameRunning) {
+                gameRunning = true;
+                gamePaused = false;
+                gameStatus.textContent = "Игра идет...";
+                gameStatus.style.color = '#ffd166';
+                
+                // Если змейка пустая (после завершения игры), инициализируем заново
+                if (snake.length === 0) {
+                    initGame();
+                }
+                
+                gameInterval = setInterval(gameLoop, gameSpeed);
+            }
+        }
+        
+        // Пауза игры
+        function pauseGame() {
+            if (gameRunning) {
+                gamePaused = !gamePaused;
+                gameStatus.textContent = gamePaused ? "Игра на паузе" : "Игра идет...";
+                pauseBtn.textContent = gamePaused ? "Продолжить" : "Пауза";
+            }
+        }
+        
+        // Обработка нажатий клавиш
+        function handleKeyDown(e) {
+            switch(e.key) {
+                case 'ArrowUp':
+                    if (direction !== 'down') nextDirection = 'up';
+                    e.preventDefault();
+                    break;
+                case 'ArrowDown':
+                    if (direction !== 'up') nextDirection = 'down';
+                    e.preventDefault();
+                    break;
+                case 'ArrowLeft':
+                    if (direction !== 'right') nextDirection = 'left';
+                    e.preventDefault();
+                    break;
+                case 'ArrowRight':
+                    if (direction !== 'left') nextDirection = 'right';
+                    e.preventDefault();
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    if (!gameRunning) {
+                        startGame();
+                    } else {
+                        pauseGame();
+                    }
+                    break;
+                case 'Enter':
+                    if (!gameRunning) {
+                        initGame();
+                    }
+                    break;
+            }
+        }
+        
+        // Изменение сложности
+        function setDifficulty(speed) {
+            gameSpeed = speed;
+            
+            // Обновляем активную кнопку
+            difficultyBtns.forEach(btn => {
+                btn.classList.remove('active');
+                if (parseInt(btn.dataset.speed) === speed) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Если игра запущена, обновляем интервал
+            if (gameRunning) {
+                clearInterval(gameInterval);
+                gameInterval = setInterval(gameLoop, gameSpeed);
+            }
+        }
+        
+        // Назначаем обработчики событий
+        startBtn.addEventListener('click', startGame);
+        pauseBtn.addEventListener('click', pauseGame);
+        restartBtn.addEventListener('click', initGame);
+        
+        // Обработчики для кнопок сложности
+        difficultyBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setDifficulty(parseInt(btn.dataset.speed));
+            });
+        });
+        
+        // Обработчики для мобильных кнопок управления
+        upBtn.addEventListener('click', () => { if (direction !== 'down') nextDirection = 'up'; });
+        downBtn.addEventListener('click', () => { if (direction !== 'up') nextDirection = 'down'; });
+        leftBtn.addEventListener('click', () => { if (direction !== 'right') nextDirection = 'left'; });
+        rightBtn.addEventListener('click', () => { if (direction !== 'left') nextDirection = 'right'; });
+        
+        // Добавляем сенсорные события для мобильных устройств
+        let touchStartX = 0;
+        let touchStartY = 0;
+        
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        });
+        
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+        });
+        
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            const touchEndX = e.changedTouches[0].screenX;
+            const touchEndY = e.changedTouches[0].screenY;
+            
+            const dx = touchEndX - touchStartX;
+            const dy = touchEndY - touchStartY;
+            
+            // Определяем направление свайпа
+            if (Math.abs(dx) > Math.abs(dy)) {
+                // Горизонтальный свайп
+                if (dx > 0 && direction !== 'left') {
+                    nextDirection = 'right';
+                } else if (dx < 0 && direction !== 'right') {
+                    nextDirection = 'left';
+                }
+            } else {
+                // Вертикальный свайп
+                if (dy > 0 && direction !== 'up') {
+                    nextDirection = 'down';
+                } else if (dy < 0 && direction !== 'down') {
+                    nextDirection = 'up';
+                }
+            }
+        });
+        
+        // Инициализация игры и обработчиков
+        window.addEventListener('keydown', handleKeyDown);
+        initGame();
+        
+        // Добавляем возможность начать игру по клику на canvas на мобильных устройствах
+        canvas.addEventListener('click', () => {
+            if (!gameRunning) {
+                startGame();
+            }
+        });
+    </script>
+</body>
+</html>
